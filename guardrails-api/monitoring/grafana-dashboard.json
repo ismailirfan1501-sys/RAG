@@ -1,0 +1,200 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "AI Guardrails Monitoring",
+    "tags": ["guardrails", "ai", "security"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Request Volume",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(guardrails_requests_total[5m])",
+            "legendFormat": "Requests/sec"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 10},
+                {"color": "red", "value": 100}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Block Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(guardrails_requests_blocked_total[5m]) / rate(guardrails_requests_total[5m]) * 100",
+            "legendFormat": "Block Rate %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "unit": "percent",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 5},
+                {"color": "red", "value": 20}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Average Response Time",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(schema_guard_avg_latency_ms + injection_guard_avg_latency_ms + pii_guard_avg_latency_ms + topic_guard_avg_latency_ms)",
+            "legendFormat": "Avg Latency (ms)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "unit": "ms",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 1},
+                {"color": "red", "value": 5}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0}
+      },
+      {
+        "id": 4,
+        "title": "Error Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(guardrails_errors_total[5m])",
+            "legendFormat": "Errors/sec"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 0.1},
+                {"color": "red", "value": 1}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0}
+      },
+      {
+        "id": 5,
+        "title": "Request Types Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(guardrails_requests_passed_total[5m])",
+            "legendFormat": "Passed"
+          },
+          {
+            "expr": "rate(guardrails_requests_blocked_total[5m])",
+            "legendFormat": "Blocked"
+          },
+          {
+            "expr": "rate(guardrails_requests_modified_total[5m])",
+            "legendFormat": "Modified"
+          }
+        ],
+        "yAxes": [
+          {"label": "Requests/sec", "min": 0}
+        ],
+        "legend": {"show": true, "values": false},
+        "gridPos": {"h": 9, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 6,
+        "title": "Guard Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "schema_guard_avg_latency_ms",
+            "legendFormat": "Schema Guard"
+          },
+          {
+            "expr": "injection_guard_avg_latency_ms",
+            "legendFormat": "Injection Guard"
+          },
+          {
+            "expr": "pii_guard_avg_latency_ms",
+            "legendFormat": "PII Guard"
+          },
+          {
+            "expr": "topic_guard_avg_latency_ms",
+            "legendFormat": "Topic Guard"
+          }
+        ],
+        "yAxes": [
+          {"label": "Latency (ms)", "min": 0}
+        ],
+        "legend": {"show": true, "values": false},
+        "gridPos": {"h": 9, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 7,
+        "title": "Threat Detection",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(guardrails_injection_detections_total[5m])",
+            "legendFormat": "Injection Attempts"
+          },
+          {
+            "expr": "rate(guardrails_pii_detections_total[5m])",
+            "legendFormat": "PII Detections"
+          },
+          {
+            "expr": "rate(guardrails_topic_violations_total[5m])",
+            "legendFormat": "Topic Violations"
+          }
+        ],
+        "yAxes": [
+          {"label": "Detections/sec", "min": 0}
+        ],
+        "legend": {"show": true, "values": false},
+        "gridPos": {"h": 9, "w": 12, "x": 0, "y": 17}
+      },
+      {
+        "id": 8,
+        "title": "Guard Block Distribution",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "guardrails_guard_blocks_total",
+            "legendFormat": "{{guard}}"
+          }
+        ],
+        "gridPos": {"h": 9, "w": 12, "x": 12, "y": 17}
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "refresh": "30s",
+    "schemaVersion": 27,
+    "version": 0
+  }
+}

@@ -1,0 +1,47 @@
+groups:
+- name: guardrails_alerts
+  rules:
+  - alert: HighBlockRate
+    expr: rate(guardrails_requests_blocked_total[5m]) / rate(guardrails_requests_total[5m]) > 0.2
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High block rate detected"
+      description: "Block rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+
+  - alert: HighLatency
+    expr: avg(schema_guard_avg_latency_ms + injection_guard_avg_latency_ms + pii_guard_avg_latency_ms + topic_guard_avg_latency_ms) > 5
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High response latency"
+      description: "Average response time is {{ $value }}ms"
+
+  - alert: ErrorRate
+    expr: rate(guardrails_errors_total[5m]) > 0.1
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High error rate detected"
+      description: "Error rate is {{ $value }} errors per second"
+
+  - alert: InjectionSpike
+    expr: rate(guardrails_injection_detections_total[5m]) > 1
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Injection attack spike"
+      description: "Detecting {{ $value }} injection attempts per second"
+
+  - alert: GuardrailDown
+    expr: up{job="guardrails-api"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Guardrails API is down"
+      description: "The guardrails API has been down for more than 1 minute"

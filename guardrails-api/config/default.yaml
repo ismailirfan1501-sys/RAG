@@ -1,0 +1,100 @@
+# AI Guardrails Configuration
+# This file controls all guardrail behavior
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+pipeline:
+  total_timeout_ms: 5000
+  fail_on_timeout: true
+  fail_on_error: true
+
+guards:
+  schema_guard:
+    enabled: true
+    max_length: 4000
+    min_length: 1
+    control_char_action: "strip"  # strip, block, allow
+
+  injection:
+    enabled: true
+    block_threshold: 0.7
+    warn_threshold: 0.4
+    enable_pattern_matching: true
+    enable_heuristics: true
+
+  pii:
+    enabled: true
+    mode: "scrub"  # block, scrub, warn
+    detect_ssn: true
+    detect_credit_card: true
+    detect_phone: true
+    detect_email: true
+    validate_credit_card: true
+
+  topic:
+    enabled: true
+    off_topic_action: "warn"  # block, warn, pass
+    allowed_topics:
+      - name: benefits
+        keywords: [benefit, health, insurance, dental, vision, 401k, retirement]
+      - name: pto
+        keywords: [pto, vacation, time off, leave, sick, holiday]
+      - name: policies
+        keywords: [policy, handbook, guideline, procedure, rule]
+      - name: payroll
+        keywords: [pay, salary, paycheck, direct deposit, tax, w2]
+    blocked_topics:
+      - name: legal_advice
+        keywords: [lawsuit, sue, lawyer, legal action, attorney]
+      - name: medical_advice
+        keywords: [diagnose, prescription, treatment, medication]
+
+  # RAG-specific guard configuration
+  rag:
+    enabled: true
+    retrieval:
+      enabled: true
+      block_threshold: 0.7
+      warn_threshold: 0.4
+      max_decode_layers: 3
+    document_access:
+      enabled: true
+      mode: "enforce"  # enforce, audit, disabled
+    context_poisoning:
+      enabled: true
+      block_threshold: 0.7
+      warn_threshold: 0.4
+    result_validation:
+      enabled: true
+      pii_mode: "scrub"  # block, scrub, warn
+      topic_mode: "warn"  # block, warn, pass
+    citation:
+      enabled: true
+      mode: "warn-only"  # strict, warn-only, disabled
+      source_registry_path: null  # path to source registry YAML file
+
+# Policy Engine Rules (evaluated after guards)
+policies:
+  - name: healthcare_block_pii
+    description: "Block all PII for healthcare tenants"
+    priority: 10
+    tenant_types: [healthcare]
+    pii_types_present: [ssn, credit_card]
+    action: block
+    reason: "PII not allowed in healthcare context"
+
+  - name: strict_injection
+    description: "Block high-confidence injection attempts"
+    priority: 20
+    min_injection_score: 0.8
+    action: block
+    reason: "High-confidence injection detected"
+
+  - name: block_legal_topics
+    description: "Block legal advice requests"
+    priority: 30
+    blocked_topics: [legal_advice]
+    action: block
+    reason: "Legal advice requests not supported"
